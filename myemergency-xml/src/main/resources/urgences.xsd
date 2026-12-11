@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <!-- Élément racine -->
+    <xs:element name="centraleUrgences">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="services" type="ServicesType"/>
+                <xs:element name="urgences" type="UrgencesType"/>
+            </xs:sequence>
+            <xs:attribute name="nom" type="xs:string" use="required"/>
+            <xs:attribute name="ville" type="xs:string" use="required"/>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Services d'intervention -->
+    <xs:complexType name="ServicesType">
+        <xs:sequence>
+            <xs:element name="service" type="ServiceType" minOccurs="1" maxOccurs="3"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="ServiceType">
+        <xs:sequence>
+            <xs:element name="nom" type="xs:string"/>
+            <xs:element name="delaiMinutes" type="xs:positiveInteger"/>
+            <xs:element name="motsCles">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="motCle" type="xs:string" maxOccurs="unbounded"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+        <xs:attribute name="code" type="CodeServiceType" use="required"/>
+        <xs:attribute name="telephone" type="TelephoneUrgenceType" use="required"/>
+    </xs:complexType>
+
+    <!-- Urgences reçues -->
+    <xs:complexType name="UrgencesType">
+        <xs:sequence>
+            <xs:element name="urgence" type="UrgenceType" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="UrgenceType">
+        <xs:sequence>
+            <xs:element name="description" type="TexteNonVideType"/>
+            <xs:element name="localisation" type="TexteNonVideType"/>
+            <xs:element name="date" type="xs:dateTime"/>
+        </xs:sequence>
+        <xs:attribute name="id" type="xs:string" use="required"/>
+        <xs:attribute name="service" type="CodeServiceType" use="required"/>
+        <xs:attribute name="priorite" type="PrioriteType" use="required"/>
+        <xs:attribute name="statut" type="StatutType" use="required"/>
+    </xs:complexType>
+
+    <!-- Types simples (restrictions) -->
+
+    <!-- Les 3 services possibles -->
+    <xs:simpleType name="CodeServiceType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="AMBULANCE"/>
+            <xs:enumeration value="FIRE"/>
+            <xs:enumeration value="POLICE"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Priorité : 1 (la plus urgente) à 10 -->
+    <xs:simpleType name="PrioriteType">
+        <xs:restriction base="xs:int">
+            <xs:minInclusive value="1"/>
+            <xs:maxInclusive value="10"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="StatutType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="DISPATCHED"/>
+            <xs:enumeration value="TERMINEE"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Numéro d'urgence tunisien : 3 chiffres (190, 197, 198) -->
+    <xs:simpleType name="TelephoneUrgenceType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[0-9]{3}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="TexteNonVideType">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+        </xs:restriction>
+    </xs:simpleType>
+</xs:schema>

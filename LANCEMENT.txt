@@ -1,0 +1,50 @@
+MyEmergency-SOA - Compiler / relancer / arreter (PowerShell, pas cmd)
+=====================================================================
+Chemins : JDK 17 = C:\Users\Aya\.jdks\ms-17.0.16
+          Maven 3.9.16 = D:\maven   (librairies Maven dans D:\m2repo, rien sur C:)
+          MariaDB 12.3.4 = D:\mariadb   Tomcat 10.1.62 = D:\tomcat\apache-tomcat-10.1.62
+Ordre de lancement : 1 MariaDB -> 2 Tomcat (REST) -> 3 SOAP -> 4 Client.
+
+0) A FAIRE DANS CHAQUE NOUVEAU TERMINAL (valable pour ce terminal seulement)
+-------------------------------------------------------------------------
+$env:JAVA_HOME = 'C:\Users\Aya\.jdks\ms-17.0.16'
+$env:CATALINA_HOME = 'D:\tomcat\apache-tomcat-10.1.62'
+$env:Path = "D:\maven\bin;$env:Path"
+
+COMPILER (seulement apres une modification du code)
+---------------------------------------------------
+cd D:\MyEmergency-SOA\myemergency-soap;   mvn package "-Dmaven.repo.local=D:\m2repo"
+cd D:\MyEmergency-SOA\myemergency-rest;   mvn package "-Dmaven.repo.local=D:\m2repo"
+cd D:\MyEmergency-SOA\myemergency-client; mvn package "-Dmaven.repo.local=D:\m2repo"
+Puis copier le nouveau war dans Tomcat (Tomcat arrete de preference) :
+Copy-Item D:\MyEmergency-SOA\myemergency-rest\target\MyEmergencyREST.war D:\tomcat\apache-tomcat-10.1.62\webapps\ -Force
+
+DEMARRER
+--------
+1) MariaDB (port 3306, root sans mot de passe) :
+Start-Process D:\mariadb\bin\mariadbd.exe -ArgumentList '--datadir=D:\mariadb\data','--console' -WindowStyle Minimized
+
+2) Tomcat (port 8080) - attendre ~20 s que le war soit deploye :
+Start-Process D:\tomcat\apache-tomcat-10.1.62\bin\startup.bat -WorkingDirectory D:\tomcat\apache-tomcat-10.1.62\bin
+   Test : http://localhost:8080/MyEmergencyREST/api/urgences
+
+3) Passerelle SOAP (port 8686) :
+Start-Process java -ArgumentList '-jar','D:\MyEmergency-SOA\myemergency-soap\target\myemergency-soap.jar'
+   Test : http://localhost:8686/EmergencyGateway?wsdl
+
+4) Client graphique :
+Start-Process java -ArgumentList '-jar','D:\MyEmergency-SOA\myemergency-client\target\myemergency-client.jar'
+
+ARRETER
+-------
+Client : fermer la fenetre.
+SOAP   : fermer sa fenetre console (ou Ctrl+C dedans).
+Tomcat : & D:\tomcat\apache-tomcat-10.1.62\bin\shutdown.bat
+MariaDB : & D:\mariadb\bin\mariadb-admin.exe -u root shutdown
+
+Partie XML (toute seule, sans serveur) :
+cd D:\MyEmergency-SOA\myemergency-xml; [Console]::OutputEncoding=[Text.Encoding]::UTF8
+java "-Dfile.encoding=UTF-8" "-Dsun.stdout.encoding=UTF-8" src/main/java/tn/fss/myemergency/xml/MainXPath.java
+
+Reimporter la base (efface les urgences ajoutees) :
+& D:\mariadb\bin\mariadb.exe -u root --default-character-set=utf8mb4 -e "source D:/MyEmergency-SOA/database/myemergency.sql"

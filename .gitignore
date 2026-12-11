@@ -1,0 +1,5 @@
+target/
+*.class
+*.mp4
+.idea/
+.vscode/

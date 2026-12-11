@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Données de la centrale d'urgences : services d'intervention et urgences reçues -->
+<centraleUrgences nom="MyEmergency" ville="Sfax">
+
+    <services>
+        <service code="AMBULANCE" telephone="190">
+            <nom>Ambulance (SAMU)</nom>
+            <delaiMinutes>5</delaiMinutes>
+            <motsCles>
+                <motCle>sang</motCle>
+                <motCle>blessé</motCle>
+                <motCle>inconscient</motCle>
+                <motCle>médecin</motCle>
+            </motsCles>
+        </service>
+        <service code="FIRE" telephone="198">
+            <nom>Pompiers (Protection civile)</nom>
+            <delaiMinutes>8</delaiMinutes>
+            <motsCles>
+                <motCle>incendie</motCle>
+                <motCle>fumée</motCle>
+                <motCle>fuite de gaz</motCle>
+            </motsCles>
+        </service>
+        <service code="POLICE" telephone="197">
+            <nom>Police</nom>
+            <delaiMinutes>10</delaiMinutes>
+            <motsCles>
+                <motCle>agression</motCle>
+                <motCle>vol</motCle>
+                <motCle>couteau</motCle>
+                <motCle>menace</motCle>
+            </motsCles>
+        </service>
+    </services>
+
+    <urgences>
+        <urgence id="EMG-1" service="FIRE" priorite="2" statut="TERMINEE">
+            <description>incendie dans un immeuble, beaucoup de fumée</description>
+            <localisation>Route de Tunis, Sfax</localisation>
+            <date>2026-12-01T09:15:00</date>
+        </urgence>
+        <urgence id="EMG-2" service="AMBULANCE" priorite="1" statut="DISPATCHED">
+            <description>quelqu'un saigne, il a besoin d'un médecin</description>
+            <localisation>Sakiet Ezzit</localisation>
+            <date>2026-12-02T14:40:00</date>
+        </urgence>
+        <urgence id="EMG-3" service="POLICE" priorite="3" statut="DISPATCHED">
+            <description>agression avec un couteau</description>
+            <localisation>Centre ville, Sfax</localisation>
+            <date>2026-12-03T22:05:00</date>
+        </urgence>
+        <urgence id="EMG-4" service="AMBULANCE" priorite="6" statut="TERMINEE">
+            <description>personne malade, forte douleur</description>
+            <localisation>Thyna</localisation>
+            <date>2026-12-04T11:30:00</date>
+        </urgence>
+        <urgence id="EMG-5" service="FIRE" priorite="4" statut="DISPATCHED">
+            <description>fuite de gaz dans une cuisine</description>
+            <localisation>Gremda, Sfax</localisation>
+            <date>2026-12-05T19:50:00</date>
+        </urgence>
+    </urgences>
+</centraleUrgences>
